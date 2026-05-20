@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mural Board #1 — What Even Is a Project? | Project Ready @ AbbVie</title>
+<script type="text/javascript" src="/ruxitagentjs_ICANVfqru_10333260303165926.js" data-dtconfig="rid=RID_-897188937|rpid=621264046|domain=abbvienet.com|reportUrl=/rb_16a183f6-c871-4082-850b-a1f7a2ecd0b1|app=ea7c4b59f27d43eb|cuc=oao3vfhf|owasp=1|mel=100000|featureHash=ICANVfqru|dpvc=1|lastModification=1776104645953|tp=500,50,0|rdnt=1|uxrgce=1|srbbv=2|agentUri=/ruxitagentjs_ICANVfqru_10333260303165926.js"></script><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #F5F6FA;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: #003266;
+    color: white;
+    padding: 18px 32px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    position: relative;
+    z-index: 10;
+  }
+  .header-left { display: flex; align-items: center; gap: 18px; }
+  .header-logo {
+    background: white;
+    color: #003266;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+  }
+  .header-titles { display: flex; flex-direction: column; }
+  .header-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+  .header-subtitle {
+    font-size: 12px;
+    opacity: 0.75;
+    margin-top: 3px;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+  }
+  .reset-btn {
+    background: rgba(255,255,255,0.12);
+    color: white;
+    border: 1.5px solid rgba(255,255,255,0.35);
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.2px;
+  }
+  .reset-btn:hover { background: rgba(255,255,255,0.22); border-color: white; }
+
+  /* INSTRUCTION BANNER */
+  .instruction-banner {
+    background: #FF6B00;
+    color: white;
+    text-align: center;
+    padding: 11px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    box-shadow: 0 2px 6px rgba(255,107,0,0.3);
+  }
+
+  /* MAIN CANVAS */
+  .canvas {
+    padding: 28px 32px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* CARDS AREA */
+  .cards-section-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cards-section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #ddd;
+  }
+
+  .cards-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 28px;
+    min-height: 80px;
+    padding: 16px;
+    background: rgba(255,255,255,0.55);
+    border-radius: 14px;
+    border: 2px dashed #D0D3DE;
+    transition: background 0.2s;
+  }
+  .cards-grid.drag-over {
+    background: rgba(255,255,255,0.85);
+    border-color: #aaa;
+  }
+
+  /* ACTIVITY CARDS */
+  .activity-card {
+    width: 190px;
+    min-height: 90px;
+    padding: 14px 14px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2c2c2c;
+    cursor: grab;
+    user-select: none;
+    box-shadow: 3px 4px 12px rgba(0,0,0,0.13), 0 1px 3px rgba(0,0,0,0.08);
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    position: relative;
+    line-height: 1.4;
+    border-top: 4px solid rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .activity-card::before {
+    content: '';
+    position: absolute;
+    top: -2px; left: 12px;
+    width: 28px; height: 6px;
+    background: rgba(0,0,0,0.1);
+    border-radius: 0 0 4px 4px;
+  }
+  .activity-card:hover {
+    transform: translateY(-3px) rotate(-0.5deg);
+    box-shadow: 5px 8px 20px rgba(0,0,0,0.18);
+  }
+  .activity-card:active { cursor: grabbing; }
+  .activity-card.dragging {
+    opacity: 0.45;
+    transform: scale(0.97);
+  }
+  .activity-card.placed {
+    width: 170px;
+    min-height: 80px;
+    font-size: 12.5px;
+  }
+  .card-num {
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.45;
+    margin-bottom: 5px;
+    letter-spacing: 0.5px;
+  }
+
+  .card-yellow { background: #FFF9C4; border-top-color: #F9A825; }
+  .card-orange { background: #FFE0B2; border-top-color: #EF6C00; }
+  .card-pink   { background: #FCE4EC; border-top-color: #C2185B; }
+
+  /* DROP ZONES */
+  .drop-zones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    margin-bottom: 28px;
+  }
+
+  .drop-zone {
+    min-height: 280px;
+    border-radius: 16px;
+    padding: 20px;
+    border: 3px dashed;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .drop-zone.project-zone {
+    background: #EAFAF1;
+    border-color: #2ECC71;
+  }
+  .drop-zone.ops-zone {
+    background: #EAF4FB;
+    border-color: #3498DB;
+  }
+  .drop-zone.drag-over.project-zone {
+    background: #D5F5E3;
+    border-color: #1a9e55;
+    box-shadow: inset 0 0 20px rgba(46,204,113,0.15);
+  }
+  .drop-zone.drag-over.ops-zone {
+    background: #D6EAF8;
+    border-color: #1a6fa0;
+    box-shadow: inset 0 0 20px rgba(52,152,219,0.15);
+  }
+
+  .zone-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid;
+  }
+  .project-zone .zone-header { border-color: rgba(46,204,113,0.4); }
+  .ops-zone .zone-header { border-color: rgba(52,152,219,0.4); }
+
+  .zone-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+  }
+  .project-zone .zone-title { color: #1a7a44; }
+  .ops-zone .zone-title { color: #1a5f8a; }
+
+  .zone-count {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 20px;
+    margin-left: auto;
+  }
+  .project-zone .zone-count { background: #2ECC71; color: white; }
+  .ops-zone .zone-count { background: #3498DB; color: white; }
+
+  .zone-placeholder {
+    color: #aaa;
+    font-size: 13px;
+    font-style: italic;
+    text-align: center;
+    padding: 30px 10px;
+    pointer-events: none;
+  }
+  .zone-placeholder-icon { font-size: 28px; margin-bottom: 8px; }
+
+  .zone-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 60px;
+  }
+
+  /* BOTTOM ROW */
+  .bottom-row {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 22px;
+    align-items: start;
+  }
+
+  /* REFLECTION BOX */
+  .reflection-box {
+    background: white;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    border: 2px solid #E8D5F0;
+  }
+  .reflection-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .reflection-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #5a1a6e;
+    line-height: 1.4;
+    max-width: 70%;
+  }
+  .add-sticky-btn {
+    background: #7B2D8B;
+    color: white;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(123,45,139,0.3);
+  }
+  .add-sticky-btn:hover { background: #5e1f6d; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(123,45,139,0.4); }
+
+  .sticky-notes-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-height: 100px;
+    padding: 14px;
+    background: #FAF5FC;
+    border-radius: 10px;
+    border: 2px dashed #D4A8E0;
+  }
+  .sticky-notes-area .empty-msg {
+    color: #bbb;
+    font-size: 13px;
+    font-style: italic;
+    margin: auto;
+    text-align: center;
+    width: 100%;
+    padding: 20px;
+  }
+
+  .sticky-note {
+    background: #F3E5F5;
+    border-radius: 8px;
+    padding: 12px;
+    width: 200px;
+    min-height: 100px;
+    box-shadow: 3px 4px 10px rgba(0,0,0,0.1);
+    position: relative;
+    border-top: 4px solid #7B2D8B;
+  }
+  .sticky-note::before {
+    content: '';
+    position: absolute;
+    top: -2px; left: 12px;
+    width: 24px; height: 5px;
+    background: rgba(123,45,139,0.2);
+    border-radius: 0 0 4px 4px;
+  }
+  .sticky-note textarea {
+    width: 100%;
+    min-height: 80px;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: #3a0a47;
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .sticky-note textarea::placeholder { color: #c9a0d4; }
+  .sticky-note-delete {
+    position: absolute;
+    top: 6px; right: 8px;
+    background: none;
+    border: none;
+    color: #c9a0d4;
+    font-size: 14px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 2px;
+    transition: color 0.2s;
+  }
+  .sticky-note-delete:hover { color: #7B2D8B; }
+
+  /* LEGEND BOX */
+  .legend-box {
+    background: #FFF8E1;
+    border-radius: 14px;
+    padding: 20px;
+    border: 2px solid #FFD54F;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+  .legend-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #E65100;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend-text {
+    font-size: 13px;
+    color: #5D4037;
+    line-height: 1.7;
+  }
+  .legend-divider {
+    border: none;
+    border-top: 1.5px dashed #FFD54F;
+    margin: 12px 0;
+  }
+  .legend-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 12.5px;
+    color: #5D4037;
+    line-height: 1.5;
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  /* PROGRESS BAR */
+  .progress-area {
+    margin-bottom: 20px;
+    background: white;
+    border-radius: 12px;
+    padding: 14px 18px;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.07);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .progress-label { font-size: 12px; font-weight: 700; color: #666; white-space: nowrap; }
+  .progress-bar-wrap {
+    flex: 1;
+    height: 10px;
+    background: #E8E8E8;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2ECC71, #3498DB);
+    border-radius: 10px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-count { font-size: 12px; font-weight: 700; color: #444; white-space: nowrap; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #1a1a2e;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.25);
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 9999;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    .drop-zones { grid-template-columns: 1fr; }
+    .bottom-row { grid-template-columns: 1fr; }
+    .canvas { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="header-logo">AbbVie</div>
+    <div class="header-titles">
+      <div class="header-title">Mural Board #1 — What Even Is a Project?</div>
+      <div class="header-subtitle">Module 1 &nbsp;|&nbsp; Project Ready Workshop #1 &nbsp;|&nbsp; Card Sort Activity</div>
+    </div>
+  </div>
+  <button class="reset-btn" onclick="resetBoard()">↺ Reset Board</button>
+</div>
+
+<!-- INSTRUCTION BANNER -->
+<div class="instruction-banner">
+  ⏱ 12 Minutes &nbsp;|&nbsp; Your Task: Sort the 10 activities below into the correct column. Then identify the ONE that surprised your group the most!
+</div>
+
+<!-- MAIN CANVAS -->
+<div class="canvas">
+
+  <!-- PROGRESS -->
+  <div class="progress-area">
+    <span class="progress-label">📋 Cards Sorted:</span>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <span class="progress-count" id="progressCount">0 / 10</span>
+  </div>
+
+  <!-- CARDS SECTION -->
+  <div class="cards-section-label">🃏 Activity Cards — Drag each card into the correct column below</div>
+
+  <div class="cards-grid" id="cardsGrid"
+    ondragover="handleDragOver(event, 'grid')"
+    ondragleave="handleDragLeave(event)"
+    ondrop="handleDrop(event, 'grid')">
+  </div>
+
+  <!-- DROP ZONES -->
+  <div class="drop-zones">
+    <!-- PROJECT ZONE -->
+    <div class="drop-zone project-zone" id="zone-project"
+      ondragover="handleDragOver(event, 'project')"
+      ondragleave="handleDragLeave(event)"
+      ondrop="handleDrop(event, 'project')">
+      <div class="zone-header">
+        <span style="font-size:22px;">✅</span>
+        <span class="zone-title">PROJECT</span>
+        <span class="zone-count" id="count-project">0</span>
+      </div>
+      <div class="zone-cards" id="cards-project">
+        <div class="zone-placeholder" id="placeholder-project">
+          <div class="zone-placeholder-icon">📌</div>
+          Drop project cards here
+        </div>
+      </div>
+    </div>
+
+    <!-- OPERATIONS ZONE -->
+    <div class="drop-zone ops-zone" id="zone-ops"
+      ondragover="handleDragOver(event, 'ops')"
+      ondragleave="handleDragLeave(event)"
+      ondrop="handleDrop(event, 'ops')">
+      <div class="zone-header">
+        <span style="font-size:22px;">⚙️</span>
+        <span class="zone-title">OPERATIONS / BAU</span>
+        <span class="zone-count" id="count-ops">0</span>
+      </div>
+      <div class="zone-cards" id="cards-ops">
+        <div class="zone-placeholder" id="placeholder-ops">
+          <div class="zone-placeholder-icon">🔄</div>
+          Drop operations cards here
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div class="bottom-row">
+
+    <!-- REFLECTION BOX -->
+    <div class="reflection-box">
+      <div class="reflection-header">
+        <div class="reflection-title">⭐ Which activity surprised your group the most — and WHY? Add your group's sticky note here.</div>
+        <button class="add-sticky-btn" onclick="addStickyNote()">+ Add Sticky Note</button>
+      </div>
+      <div class="sticky-notes-area" id="stickyArea">
+        <div class="empty-msg" id="stickyEmptyMsg">Click "Add Sticky Note" to share your group's reflection...</div>
+      </div>
+    </div>
+
+    <!-- LEGEND BOX -->
+    <div class="legend-box">
+      <div class="legend-title">💡 Quick Reference Guide</div>
+      <div class="legend-text"><strong>What makes something a PROJECT?</strong></div>
+      <hr class="legend-divider">
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#2ECC71;"></div>
+        <span><strong>Temporary</strong> — has a defined start and end date</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#2ECC71;"></div>
+        <span><strong>Unique output</strong> — creates something new or changes something</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#2ECC71;"></div>
+        <span><strong>Defined goal</strong> — clear objective and success criteria</span>
+      </div>
+      <hr class="legend-divider">
+      <div class="legend-text"><strong>What is OPERATIONS / BAU?</strong></div>
+      <hr class="legend-divider">
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#3498DB;"></div>
+        <span><strong>Ongoing & repeating</strong> — happens regularly, no end date</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#3498DB;"></div>
+        <span><strong>Maintains the status quo</strong> — keeps things running</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#3498DB;"></div>
+        <span><strong>Business as usual</strong> — part of normal day-to-day work</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  const cardsData = [
+    { id: 'card1',  num: '01', text: 'Weekly team status meeting',                                                              color: 'card-yellow' },
+    { id: 'card2',  num: '02', text: 'Launching a new cross-functional data reporting process',                                 color: 'card-orange' },
+    { id: 'card3',  num: '03', text: 'Answering emails and Slack messages daily',                                               color: 'card-pink'   },
+    { id: 'card4',  num: '04', text: 'Running a 6-month process improvement initiative',                                        color: 'card-yellow' },
+    { id: 'card5',  num: '05', text: 'Updating a recurring monthly report template',                                            color: 'card-orange' },
+    { id: 'card6',  num: '06', text: 'Onboarding a new team member to existing workflows',                                      color: 'card-pink'   },
+    { id: 'card7',  num: '07', text: 'Designing and piloting a new clinical trial tracking tool',                               color: 'card-yellow' },
+    { id: 'card8',  num: '08', text: 'Conducting quarterly performance reviews',                                                color: 'card-orange' },
+    { id: 'card9',  num: '09', text: 'Coordinating a cross-functional team to deliver a one-time deliverable by a deadline',    color: 'card-pink'   },
+    { id: 'card10', num: '10', text: 'Maintaining the existing study database',                                                 color: 'card-yellow' },
+  ];
+
+  let draggedCardId = null;
+
+  function buildCards() {
+    const grid = document.getElementById('cardsGrid');
+    grid.innerHTML = '';
+    cardsData.forEach(card => {
+      const el = createCardElement(card);
+      grid.appendChild(el);
+    });
+    updateProgress();
+  }
+
+  function createCardElement(card) {
+    const el = document.createElement('div');
+    el.className = `activity-card ${card.color}`;
+    el.id = card.id;
+    el.draggable = true;
+    el.innerHTML = `<div class="card-num">ACTIVITY #${card.num}</div><div>${card.text}</div>`;
+    el.addEventListener('dragstart', onDragStart);
+    el.addEventListener('dragend', onDragEnd);
+    return el;
+  }
+
+  function onDragStart(e) {
+    draggedCardId = e.target.id;
+    e.target.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', e.target.id);
+  }
+
+  function onDragEnd(e) {
+    e.target.classList.remove('dragging');
+    document.querySelectorAll('.drop-zone, .cards-grid').forEach(z => z.classList.remove('drag-over'));
+  }
+
+  function handleDragOver(e, zone) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    const target = zone === 'grid' ? document.getElementById('cardsGrid') :
+                   zone === 'project' ? document.getElementById('zone-project') :
+                   document.getElementById('zone-ops');
+    target.classList.add('drag-over');
+  }
+
+  function handleDragLeave(e) {
+    const target = e.currentTarget;
+    if (!target.contains(e.relatedTarget)) {
+      target.classList.remove('drag-over');
+    }
+  }
+
+  function handleDrop(e, zone) {
+    e.preventDefault();
+    const target = zone === 'grid' ? document.getElementById('cardsGrid') :
+                   zone === 'project' ? document.getElementById('zone-project') :
+                   document.getElementById('zone-ops');
+    target.classList.remove('drag-over');
+
+    if (!draggedCardId) return;
+    const card = document.getElementById(draggedCardId);
+    if (!card) return;
+
+    const cardData = cardsData.find(c => c.id === draggedCardId);
+
+    if (zone === 'grid') {
+      card.classList.remove('placed');
+      document.getElementById('cardsGrid').appendChild(card);
+    } else {
+      card.classList.add('placed');
+      const cardsContainer = document.getElementById(`cards-${zone}`);
+      cardsContainer.appendChild(card);
+    }
+
+    updateZoneCounts();
+    updatePlaceholders();
+    updateProgress();
+
+    if (zone !== 'grid') {
+      const zoneName = zone === 'project' ? '✅ PROJECT' : '⚙️ OPERATIONS';
+      showToast(`Card dropped into ${zoneName}`);
+    }
+
+    draggedCardId = null;
+  }
+
+  function updateZoneCounts() {
+    ['project', 'ops'].forEach(zone => {
+      const container = document.getElementById(`cards-${zone}`);
+      const count = container.querySelectorAll('.activity-card').length;
+      document.getElementById(`count-${zone}`).textContent = count;
+    });
+  }
+
+  function updatePlaceholders() {
+    ['project', 'ops'].forEach(zone => {
+      const container = document.getElementById(`cards-${zone}`);
+      const placeholder = document.getElementById(`placeholder-${zone}`);
+      const hasCards = container.querySelectorAll('.activity-card').length > 0;
+      placeholder.style.display = hasCards ? 'none' : 'block';
+    });
+  }
+
+  function updateProgress() {
+    let sorted = 0;
+    ['project', 'ops'].forEach(zone => {
+      sorted += document.getElementById(`cards-${zone}`).querySelectorAll('.activity-card').length;
+    });
+    const pct = (sorted / cardsData.length) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressCount').textContent = `${sorted} / ${cardsData.length}`;
+
+    if (sorted === cardsData.length) {
+      setTimeout(() => showToast('🎉 All 10 cards sorted! Great work!'), 300);
+    }
+  }
+
+  function resetBoard() {
+    // Move all cards back to grid
+    cardsData.forEach(card => {
+      const el = document.getElementById(card.id);
+      if (el) {
+        el.classList.remove('placed');
+        document.getElementById('cardsGrid').appendChild(el);
+      }
+    });
+    updateZoneCounts();
+    updatePlaceholders();
+    updateProgress();
+    showToast('↺ Board has been reset');
+  }
+
+  let stickyCount = 0;
+  function addStickyNote() {
+    stickyCount++;
+    const area = document.getElementById('stickyArea');
+    const emptyMsg = document.getElementById('stickyEmptyMsg');
+    if (emptyMsg) emptyMsg.remove();
+
+    const note = document.createElement('div');
+    note.className = 'sticky-note';
+    note.id = `sticky-${stickyCount}`;
+
+    const colors = ['#F3E5F5', '#E8F5E9', '#FFF9C4', '#FFE0B2', '#E3F2FD'];
+    const borderColors = ['#7B2D8B', '#2E7D32', '#F9A825', '#E65100', '#1565C0'];
+    const idx = (stickyCount - 1) % colors.length;
+    note.style.background = colors[idx];
+    note.style.borderTopColor = borderColors[idx];
+
+    note.innerHTML = `
+      <button class="sticky-note-delete" onclick="deleteSticky('sticky-${stickyCount}')">✕</button>
+      <textarea placeholder="Type your group's reflection here...&#10;&#10;Which card surprised you most and why?"></textarea>
+    `;
+    area.appendChild(note);
+    note.querySelector('textarea').focus();
+  }
+
+  function deleteSticky(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+    const area = document.getElementById('stickyArea');
+    if (area.querySelectorAll('.sticky-note').length === 0) {
+      const msg = document.createElement('div');
+      msg.className = 'empty-msg';
+      msg.id = 'stickyEmptyMsg';
+      msg.textContent = 'Click "Add Sticky Note" to share your group\'s reflection...';
+      area.appendChild(msg);
+    }
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+  }
+
+  // INIT
+  buildCards();
+  updatePlaceholders();
+</script>
+</body>
+</html>
