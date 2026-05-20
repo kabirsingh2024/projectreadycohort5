@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mural Board #2 — Build the Project Lifecycle | Project Ready</title>
+<script type="text/javascript" src="/ruxitagentjs_ICANVfqru_10333260303165926.js" data-dtconfig="rid=RID_-23189409|rpid=-2070943945|domain=abbvienet.com|reportUrl=/rb_16a183f6-c871-4082-850b-a1f7a2ecd0b1|app=ea7c4b59f27d43eb|cuc=oao3vfhf|owasp=1|mel=100000|featureHash=ICANVfqru|dpvc=1|lastModification=1776104645953|tp=500,50,0|rdnt=1|uxrgce=1|srbbv=2|agentUri=/ruxitagentjs_ICANVfqru_10333260303165926.js"></script><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #F5F6FA;
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* HEADER */
+  .header {
+    background: #003266;
+    color: white;
+    padding: 20px 32px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 3px 12px rgba(0,50,102,0.3);
+  }
+  .header-left h1 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .header-left p {
+    font-size: 0.85rem;
+    opacity: 0.8;
+    margin-top: 3px;
+  }
+  .abbvie-badge {
+    background: white;
+    color: #003266;
+    font-weight: 800;
+    font-size: 1rem;
+    padding: 6px 14px;
+    border-radius: 6px;
+    letter-spacing: 1px;
+  }
+
+  /* INSTRUCTION BANNER */
+  .instruction-banner {
+    background: #FF6B00;
+    color: white;
+    text-align: center;
+    padding: 11px 20px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    box-shadow: 0 2px 8px rgba(255,107,0,0.3);
+  }
+
+  /* TOOLBAR */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 10px 32px 0;
+    gap: 10px;
+  }
+  .btn-reset {
+    background: #003266;
+    color: white;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .btn-reset:hover { background: #00468b; }
+
+  /* MAIN CANVAS */
+  .canvas {
+    padding: 18px 28px 0;
+  }
+
+  /* SECTION LABELS */
+  .section-label {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #003266;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label .badge {
+    background: #003266;
+    color: white;
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+
+  /* SCRAMBLED CARDS SECTION */
+  .scrambled-section {
+    background: white;
+    border-radius: 14px;
+    padding: 18px 20px 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    margin-bottom: 22px;
+    border: 2px dashed #CBD5E1;
+    min-height: 280px;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  /* STICKY CARDS */
+  .sticky-card {
+    border-radius: 8px;
+    padding: 12px 13px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #2d2d2d;
+    cursor: grab;
+    box-shadow: 3px 4px 10px rgba(0,0,0,0.13), 0 1px 3px rgba(0,0,0,0.08);
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.4;
+    transition: transform 0.15s, box-shadow 0.15s;
+    user-select: none;
+    position: relative;
+    border-top: 4px solid rgba(0,0,0,0.08);
+  }
+  .sticky-card:hover {
+    transform: rotate(-1deg) scale(1.03);
+    box-shadow: 5px 8px 18px rgba(0,0,0,0.18);
+    z-index: 10;
+  }
+  .sticky-card.dragging {
+    opacity: 0.55;
+    transform: scale(0.97);
+  }
+  .sticky-card.drag-over-card {
+    outline: 2px dashed #003266;
+  }
+
+  .color-yellow { background: #FFF9C4; border-top-color: #F9A825; }
+  .color-blue   { background: #E3F2FD; border-top-color: #1976D2; }
+  .color-green  { background: #E8F5E9; border-top-color: #388E3C; }
+  .color-pink   { background: #FCE4EC; border-top-color: #C2185B; }
+
+  /* CARD NUMBER BADGE */
+  .card-num {
+    position: absolute;
+    top: 5px;
+    left: 8px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    opacity: 0.4;
+  }
+
+  /* TIMELINE SECTION */
+  .timeline-section {
+    background: white;
+    border-radius: 14px;
+    padding: 18px 20px 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    margin-bottom: 22px;
+    border: 2px solid #E2E8F0;
+  }
+
+  .timeline-lane-wrapper {
+    position: relative;
+    margin-bottom: 18px;
+  }
+
+  .timeline-lane {
+    background: #FFFDE7;
+    border: 2.5px dashed #F9A825;
+    border-radius: 12px;
+    min-height: 200px;
+    padding: 16px 20px 16px;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-content: flex-start;
+    transition: background 0.2s;
+  }
+  .timeline-lane.drag-over {
+    background: #FFF8DC;
+    border-color: #FF6B00;
+    box-shadow: inset 0 0 12px rgba(255,107,0,0.1);
+  }
+
+  .timeline-placeholder {
+    width: 100%;
+    text-align: center;
+    color: #B0A060;
+    font-size: 0.9rem;
+    font-style: italic;
+    padding: 40px 0;
+    pointer-events: none;
+    font-weight: 500;
+  }
+
+  /* ARROW DECORATION */
+  .timeline-arrow {
+    position: absolute;
+    bottom: -26px;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    pointer-events: none;
+  }
+  .arrow-line {
+    flex: 1;
+    height: 3px;
+    background: linear-gradient(to right, #003266, #FF6B00);
+    border-radius: 2px;
+  }
+  .arrow-head {
+    width: 0; height: 0;
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+    border-left: 14px solid #FF6B00;
+  }
+  .arrow-label {
+    font-size: 0.72rem;
+    color: #888;
+    margin-left: 8px;
+    font-style: italic;
+  }
+
+  /* PHASE LABELS */
+  .phase-labels-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-top: 38px;
+  }
+  .phase-box {
+    border: 2px solid #003266;
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: white;
+    text-align: center;
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .phase-box-label {
+    font-size: 0.68rem;
+    color: #888;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .phase-name-input {
+    border: none;
+    border-bottom: 2px solid #003266;
+    background: transparent;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #003266;
+    text-align: center;
+    width: 100%;
+    outline: none;
+    padding: 2px 4px;
+  }
+  .phase-name-input:focus {
+    border-bottom-color: #FF6B00;
+  }
+  .phase-num {
+    width: 22px; height: 22px;
+    background: #003266;
+    color: white;
+    border-radius: 50%;
+    font-size: 0.72rem;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 2px;
+  }
+
+  /* DISCUSSION SECTION */
+  .discussion-section {
+    background: white;
+    border-radius: 14px;
+    padding: 20px 22px 22px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    border: 2px solid #E2E8F0;
+  }
+  .discussion-prompt {
+    background: #F3E5F5;
+    border-left: 5px solid #7B2D8B;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 0.9rem;
+    color: #4A148C;
+    font-weight: 600;
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .sticky-notes-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-height: 100px;
+    padding: 10px;
+    background: #FAFAFA;
+    border-radius: 8px;
+    border: 2px dashed #D0BFDF;
+    margin-bottom: 14px;
+  }
+  .discussion-sticky {
+    background: #F3E5F5;
+    border-radius: 8px;
+    padding: 12px 14px;
+    min-width: 180px;
+    max-width: 260px;
+    min-height: 90px;
+    box-shadow: 3px 4px 10px rgba(0,0,0,0.12);
+    font-size: 0.82rem;
+    color: #2d2d2d;
+    outline: none;
+    border-top: 4px solid #7B2D8B;
+    line-height: 1.5;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    resize: both;
+    overflow: auto;
+  }
+  .discussion-sticky:focus {
+    box-shadow: 3px 4px 14px rgba(123,45,139,0.3);
+  }
+  .btn-add-sticky {
+    background: #7B2D8B;
+    color: white;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    box-shadow: 0 3px 8px rgba(123,45,139,0.3);
+  }
+  .btn-add-sticky:hover { background: #6A1B7A; transform: translateY(-1px); }
+  .btn-add-sticky:active { transform: translateY(0); }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 18px;
+    color: #999;
+    font-size: 0.75rem;
+  }
+
+  /* CARD IN TIMELINE — slightly different style */
+  .timeline-lane .sticky-card {
+    min-height: 64px;
+    font-size: 0.75rem;
+    min-width: 130px;
+    max-width: 180px;
+    flex: 0 0 auto;
+  }
+
+  /* ORDER NUMBER in timeline */
+  .order-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 20px; height: 20px;
+    background: #003266;
+    color: white;
+    border-radius: 50%;
+    font-size: 0.65rem;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .cards-grid { grid-template-columns: repeat(3, 1fr); }
+    .phase-labels-row { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    .phase-labels-row { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* Drag ghost fix */
+  .drag-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.85;
+    transform: rotate(3deg) scale(1.05);
+  }
+
+  /* Tooltip */
+  .tooltip {
+    position: fixed;
+    background: #003266;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 0.72rem;
+    pointer-events: none;
+    z-index: 9999;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>Mural Board #2 — Build the Project Lifecycle</h1>
+    <p>Module 2 | Project Ready Workshop #1</p>
+  </div>
+  <div class="abbvie-badge">ABBVIE</div>
+</div>
+
+<!-- INSTRUCTION BANNER -->
+<div class="instruction-banner">
+  ⏱ 18 Minutes &nbsp;|&nbsp; Sort the activity cards into the correct order → draw phase boundaries → name each phase yourself. &nbsp;<strong>DON'T peek at the answer — discover it!</strong>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <button class="btn-reset" onclick="resetBoard()">🔄 Reset Board</button>
+</div>
+
+<!-- MAIN CANVAS -->
+<div class="canvas">
+
+  <!-- SECTION 1: SCRAMBLED CARDS -->
+  <div class="scrambled-section" id="scrambledSection">
+    <div class="section-label">
+      📋 Your Activity Cards — Drag them into order below
+      <span class="badge">20 Cards</span>
+    </div>
+    <div class="cards-grid" id="cardsGrid">
+      <!-- Cards injected by JS -->
+    </div>
+  </div>
+
+  <!-- SECTION 2: TIMELINE -->
+  <div class="timeline-section">
+    <div class="section-label">
+      🗺️ Build Your Lifecycle Here — Drag cards into order, then name each phase below
+      <span class="badge">Drop Zone</span>
+    </div>
+
+    <div class="timeline-lane-wrapper">
+      <div class="timeline-lane" id="timelineLane">
+        <div class="timeline-placeholder" id="timelinePlaceholder">← Drag activity cards here in the order you think they should happen →</div>
+      </div>
+      <div class="timeline-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-head"></div>
+        <span class="arrow-label">Project Lifecycle →</span>
+      </div>
+    </div>
+
+    <!-- PHASE LABELS -->
+    <div class="phase-labels-row">
+      <div class="phase-box">
+        <div class="phase-num">1</div>
+        <div class="phase-box-label">Phase Name</div>
+        <input class="phase-name-input" type="text" placeholder="___________" maxlength="30" />
+      </div>
+      <div class="phase-box">
+        <div class="phase-num">2</div>
+        <div class="phase-box-label">Phase Name</div>
+        <input class="phase-name-input" type="text" placeholder="___________" maxlength="30" />
+      </div>
+      <div class="phase-box">
+        <div class="phase-num">3</div>
+        <div class="phase-box-label">Phase Name</div>
+        <input class="phase-name-input" type="text" placeholder="___________" maxlength="30" />
+      </div>
+      <div class="phase-box">
+        <div class="phase-num">4</div>
+        <div class="phase-box-label">Phase Name</div>
+        <input class="phase-name-input" type="text" placeholder="___________" maxlength="30" />
+      </div>
+      <div class="phase-box">
+        <div class="phase-num">5</div>
+        <div class="phase-box-label">Phase Name</div>
+        <input class="phase-name-input" type="text" placeholder="___________" maxlength="30" />
+      </div>
+    </div>
+  </div>
+
+  <!-- DISCUSSION SECTION -->
+  <div class="discussion-section">
+    <div class="section-label">🤔 Group Discussion Box</div>
+    <div class="discussion-prompt">
+      💬 <strong>Discuss with your group:</strong><br>
+      Which activity was hardest to place — and why? &nbsp;|&nbsp; Which phase do you think teams skip most often in real life?
+    </div>
+    <div class="sticky-notes-area" id="stickyNotesArea">
+      <!-- Sticky notes added here -->
+    </div>
+    <button class="btn-add-sticky" onclick="addDiscussionSticky()">+ Add Sticky Note</button>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  Project Ready Workshop · AbbVie · Mural Board #2 · Module 2
+</div>
+
+<!-- DRAG GHOST -->
+<div class="drag-ghost" id="dragGhost"></div>
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// =============================================
+// DATA
+// =============================================
+const cardData = [
+  { id: 1,  text: "Define the project objective and business case", color: "yellow" },
+  { id: 2,  text: "Assign tasks to team members", color: "blue" },
+  { id: 3,  text: "Conduct a project kickoff meeting", color: "green" },
+  { id: 4,  text: "Identify and document project risks", color: "pink" },
+  { id: 5,  text: "Send a project closure survey to stakeholders", color: "yellow" },
+  { id: 6,  text: "Track task completion and update the status report", color: "blue" },
+  { id: 7,  text: "Get executive sponsor approval to proceed", color: "green" },
+  { id: 8,  text: "Build the project schedule and timeline", color: "pink" },
+  { id: 9,  text: "Archive all project documents", color: "yellow" },
+  { id: 10, text: "Hold a lessons-learned retrospective", color: "blue" },
+  { id: 11, text: "Conduct weekly team check-in meetings", color: "green" },
+  { id: 12, text: "Define project scope and key deliverables", color: "pink" },
+  { id: 13, text: "Identify all stakeholders and their roles", color: "yellow" },
+  { id: 14, text: "Escalate a risk that has become an issue", color: "blue" },
+  { id: 15, text: "Present final deliverable to the sponsor", color: "green" },
+  { id: 16, text: "Develop the project budget estimate", color: "pink" },
+  { id: 17, text: "Adjust the project timeline based on a delay", color: "yellow" },
+  { id: 18, text: "Create the Work Breakdown Structure (WBS)", color: "blue" },
+  { id: 19, text: "Communicate project completion to all stakeholders", color: "green" },
+  { id: 20, text: "Monitor progress against the baseline plan", color: "pink" },
+];
+
+// Scramble order
+const scrambledOrder = [7, 13, 3, 18, 11, 1, 15, 5, 16, 20, 4, 8, 10, 2, 17, 12, 6, 9, 14, 19];
+
+// =============================================
+// STATE
+// =============================================
+let draggedCard = null;
+let dragSource = null; // 'grid' or 'timeline'
+let timelineCards = [];
+let orderCounter = 0;
+
+// =============================================
+// INIT
+// =============================================
+function init() {
+  renderGrid();
+  setupTimelineDrop();
+}
+
+function renderGrid() {
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = '';
+  scrambledOrder.forEach(id => {
+    const card = cardData.find(c => c.id === id);
+    const el = createCardElement(card, 'grid');
+    grid.appendChild(el);
+  });
+}
+
+function createCardElement(card, source) {
+  const div = document.createElement('div');
+  div.className = `sticky-card color-${card.color}`;
+  div.setAttribute('data-id', card.id);
+  div.setAttribute('data-source', source);
+  div.draggable = true;
+
+  const numSpan = document.createElement('span');
+  numSpan.className = 'card-num';
+  numSpan.textContent = '#' + card.id;
+  div.appendChild(numSpan);
+
+  const textNode = document.createElement('span');
+  textNode.textContent = card.text;
+  div.appendChild(textNode);
+
+  // Drag events
+  div.addEventListener('dragstart', onDragStart);
+  div.addEventListener('dragend', onDragEnd);
+  div.addEventListener('dragover', onCardDragOver);
+  div.addEventListener('drop', onCardDrop);
+
+  return div;
+}
+
+// =============================================
+// DRAG & DROP
+// =============================================
+function onDragStart(e) {
+  draggedCard = e.currentTarget;
+  dragSource = draggedCard.getAttribute('data-source');
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', draggedCard.getAttribute('data-id'));
+  setTimeout(() => {
+    draggedCard.classList.add('dragging');
+  }, 0);
+}
+
+function onDragEnd(e) {
+  if (draggedCard) {
+    draggedCard.classList.remove('dragging');
+  }
+  draggedCard = null;
+  dragSource = null;
+  document.querySelectorAll('.sticky-card').forEach(c => c.classList.remove('drag-over-card'));
+  document.getElementById('timelineLane').classList.remove('drag-over');
+}
+
+// Timeline lane drop
+function setupTimelineDrop() {
+  const lane = document.getElementById('timelineLane');
+  lane.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    lane.classList.add('drag-over');
+  });
+  lane.addEventListener('dragleave', (e) => {
+    if (!lane.contains(e.relatedTarget)) {
+      lane.classList.remove('drag-over');
+    }
+  });
+  lane.addEventListener('drop', onTimelineDrop);
+}
+
+function onTimelineDrop(e) {
+  e.preventDefault();
+  const lane = document.getElementById('timelineLane');
+  lane.classList.remove('drag-over');
+
+  if (!draggedCard) return;
+
+  // Check if dropping on a card within timeline (reorder)
+  const targetCard = e.target.closest('.sticky-card');
+  if (targetCard && targetCard !== draggedCard && lane.contains(targetCard)) {
+    // Reorder: insert before target
+    lane.insertBefore(draggedCard, targetCard);
+    moveCardToTimeline(draggedCard);
+    updateOrderBadges();
+    return;
+  }
+
+  // Drop at end of timeline
+  moveCardToTimeline(draggedCard);
+  lane.appendChild(draggedCard);
+  updateOrderBadges();
+}
+
+function moveCardToTimeline(card) {
+  const lane = document.getElementById('timelineLane');
+  card.setAttribute('data-source', 'timeline');
+
+  // Add order badge if not exists
+  if (!card.querySelector('.order-badge')) {
+    orderCounter++;
+    const badge = document.createElement('div');
+    badge.className = 'order-badge';
+    badge.textContent = '';
+    card.appendChild(badge);
+  }
+
+  // Hide placeholder
+  const placeholder = document.getElementById('timelinePlaceholder');
+  if (placeholder) placeholder.style.display = 'none';
+
+  // Append to lane if not already there
+  if (!lane.contains(card)) {
+    lane.appendChild(card);
+  }
+}
+
+// Card-to-card reorder within timeline
+function onCardDragOver(e) {
+  e.preventDefault();
+  const card = e.currentTarget;
+  const lane = document.getElementById('timelineLane');
+  if (lane.contains(card) && draggedCard && card !== draggedCard) {
+    card.classList.add('drag-over-card');
+  }
+}
+
+function onCardDrop(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  const targetCard = e.currentTarget;
+  const lane = document.getElementById('timelineLane');
+  targetCard.classList.remove('drag-over-card');
+
+  if (!draggedCard || targetCard === draggedCard) return;
+
+  if (lane.contains(targetCard)) {
+    // Reorder within timeline
+    lane.insertBefore(draggedCard, targetCard);
+    moveCardToTimeline(draggedCard);
+    updateOrderBadges();
+  }
+}
+
+function updateOrderBadges() {
+  const lane = document.getElementById('timelineLane');
+  const cards = lane.querySelectorAll('.sticky-card');
+  cards.forEach((card, idx) => {
+    let badge = card.querySelector('.order-badge');
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.className = 'order-badge';
+      card.appendChild(badge);
+    }
+    badge.textContent = idx + 1;
+  });
+}
+
+// =============================================
+// DISCUSSION STICKY NOTES
+// =============================================
+let stickyColors = ['#F3E5F5', '#E3F2FD', '#E8F5E9', '#FFF9C4', '#FCE4EC'];
+let stickyColorIdx = 0;
+
+function addDiscussionSticky() {
+  const area = document.getElementById('stickyNotesArea');
+  const color = stickyColors[stickyColorIdx % stickyColors.length];
+  stickyColorIdx++;
+
+  const sticky = document.createElement('div');
+  sticky.className = 'discussion-sticky';
+  sticky.contentEditable = 'true';
+  sticky.style.background = color;
+  sticky.textContent = 'Click to type your thought...';
+
+  sticky.addEventListener('focus', function() {
+    if (this.textContent === 'Click to type your thought...') {
+      this.textContent = '';
+    }
+  });
+  sticky.addEventListener('blur', function() {
+    if (this.textContent.trim() === '') {
+      this.textContent = 'Click to type your thought...';
+    }
+  });
+
+  // Make sticky draggable within area
+  sticky.draggable = false; // keep it simple for discussion area
+
+  area.appendChild(sticky);
+  sticky.focus();
+}
+
+// =============================================
+// RESET BOARD
+// =============================================
+function resetBoard() {
+  if (!confirm('Reset the board? All cards will return to the scrambled grid, and phase names will be cleared.')) return;
+
+  // Move all timeline cards back to grid
+  const lane = document.getElementById('timelineLane');
+  const timelineCards = lane.querySelectorAll('.sticky-card');
+  const grid = document.getElementById('cardsGrid');
+
+  // Remove order badges
+  timelineCards.forEach(card => {
+    const badge = card.querySelector('.order-badge');
+    if (badge) badge.remove();
+    card.setAttribute('data-source', 'grid');
+    card.classList.remove('dragging', 'drag-over-card');
+  });
+
+  // Re-render grid in scrambled order
+  renderGrid();
+
+  // Clear timeline
+  lane.innerHTML = '';
+  const placeholder = document.createElement('div');
+  placeholder.className = 'timeline-placeholder';
+  placeholder.id = 'timelinePlaceholder';
+  placeholder.textContent = '← Drag activity cards here in the order you think they should happen →';
+  lane.appendChild(placeholder);
+
+  // Clear phase names
+  document.querySelectorAll('.phase-name-input').forEach(inp => inp.value = '');
+
+  // Clear discussion stickies
+  document.getElementById('stickyNotesArea').innerHTML = '';
+
+  orderCounter = 0;
+  stickyColorIdx = 0;
+}
+
+// =============================================
+// TOUCH SUPPORT (basic)
+// =============================================
+let touchCard = null;
+let touchOffsetX = 0, touchOffsetY = 0;
+let touchClone = null;
+
+document.addEventListener('touchstart', function(e) {
+  const card = e.target.closest('.sticky-card');
+  if (!card) return;
+  touchCard = card;
+  const rect = card.getBoundingClientRect();
+  const touch = e.touches[0];
+  touchOffsetX = touch.clientX - rect.left;
+  touchOffsetY = touch.clientY - rect.top;
+
+  // Create clone for visual feedback
+  touchClone = card.cloneNode(true);
+  touchClone.style.position = 'fixed';
+  touchClone.style.width = rect.width + 'px';
+  touchClone.style.opacity = '0.85';
+  touchClone.style.zIndex = '9999';
+  touchClone.style.transform = 'rotate(3deg) scale(1.05)';
+  touchClone.style.pointerEvents = 'none';
+  touchClone.style.left = (touch.clientX - touchOffsetX) + 'px';
+  touchClone.style.top = (touch.clientY - touchOffsetY) + 'px';
+  document.body.appendChild(touchClone);
+
+  card.style.opacity = '0.4';
+  e.preventDefault();
+}, { passive: false });
+
+document.addEventListener('touchmove', function(e) {
+  if (!touchCard || !touchClone) return;
+  const touch = e.touches[0];
+  touchClone.style.left = (touch.clientX - touchOffsetX) + 'px';
+  touchClone.style.top = (touch.clientY - touchOffsetY) + 'px';
+  e.preventDefault();
+}, { passive: false });
+
+document.addEventListener('touchend', function(e) {
+  if (!touchCard || !touchClone) return;
+
+  const touch = e.changedTouches[0];
+  const lane = document.getElementById('timelineLane');
+  const laneRect = lane.getBoundingClientRect();
+
+  // Check if dropped on timeline
+  if (
+    touch.clientX >= laneRect.left &&
+    touch.clientX <= laneRect.right &&
+    touch.clientY >= laneRect.top &&
+    touch.clientY <= laneRect.bottom
+  ) {
+    // Find insertion point
+    const laneCards = lane.querySelectorAll('.sticky-card');
+    let inserted = false;
+    for (let c of laneCards) {
+      const cr = c.getBoundingClientRect();
+      if (touch.clientX < cr.left + cr.width / 2) {
+        lane.insertBefore(touchCard, c);
+        inserted = true;
+        break;
+      }
+    }
+    if (!inserted) lane.appendChild(touchCard);
+    moveCardToTimeline(touchCard);
+    updateOrderBadges();
+  }
+
+  touchCard.style.opacity = '1';
+  touchClone.remove();
+  touchClone = null;
+  touchCard = null;
+});
+
+// =============================================
+// START
+// =============================================
+init();
+</script>
+</body>
+</html>
